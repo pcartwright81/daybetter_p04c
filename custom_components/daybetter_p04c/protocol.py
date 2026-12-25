@@ -1,4 +1,4 @@
-"""Pure BLE packet encoding and decoding for Surplife lights."""
+"""Pure BLE packet encoding and decoding for DayBetter P04C lights."""
 
 from __future__ import annotations
 

@@ -1,10 +1,10 @@
-"""Constants for Surplife BLE Simple integration."""
+"""Constants for DayBetter P04C integration."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "surplife_ble_simple"
+DOMAIN: Final = "daybetter_p04c"
 
 # BLE GATT UUIDs
 SERVICE_UUID: Final = "0000c04c-0000-1000-8000-00805f9b34fb"

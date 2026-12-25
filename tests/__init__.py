@@ -1,1 +1,1 @@
-"""Tests for the Surplife BLE Simple integration."""
+"""Tests for the DayBetter P04C integration."""

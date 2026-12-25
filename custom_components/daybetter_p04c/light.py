@@ -1,4 +1,4 @@
-"""Surplife BLE Simple Light Platform."""
+"""DayBetter P04C Light Platform."""
 
 from __future__ import annotations
 
@@ -17,23 +17,23 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from . import SurplifeConfigEntry
+from . import DayBetterConfigEntry
 from .const import DOMAIN
-from .device import SurplifeBLEDevice
+from .device import DayBetterP04CDevice
 
 
 async def async_setup_entry(
     _hass: HomeAssistant,
-    config_entry: SurplifeConfigEntry,
+    config_entry: DayBetterConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the Light platform."""
     device = config_entry.runtime_data
-    async_add_entities([SurplifeBLELight(device, config_entry.title)])
+    async_add_entities([DayBetterP04CLight(device, config_entry.title)])
 
 
-class SurplifeBLELight(RestoreEntity, LightEntity):
-    """Surplife BLE Light Entity."""
+class DayBetterP04CLight(RestoreEntity, LightEntity):
+    """DayBetter P04C BLE Light Entity."""
 
     _attr_has_entity_name = True
     _attr_name = None
@@ -41,7 +41,7 @@ class SurplifeBLELight(RestoreEntity, LightEntity):
     _attr_supported_color_modes: ClassVar[set[ColorMode]] = {ColorMode.RGB}
     _attr_color_mode = ColorMode.RGB
 
-    def __init__(self, device: SurplifeBLEDevice, name: str) -> None:
+    def __init__(self, device: DayBetterP04CDevice, name: str) -> None:
         """Initialize the light entity."""
         super().__init__()
         self._device = device
@@ -51,7 +51,7 @@ class SurplifeBLELight(RestoreEntity, LightEntity):
             identifiers={(DOMAIN, normalized_mac)},
             connections={(dr.CONNECTION_BLUETOOTH, normalized_mac)},
             name=name,
-            manufacturer="Surplife",
+            manufacturer="DayBetter",
         )
 
     @property

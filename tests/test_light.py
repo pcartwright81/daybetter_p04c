@@ -1,4 +1,4 @@
-"""Tests for SurplifeBLELight entity and integration entry lifecycle."""
+"""Tests for DayBetterP04CLight entity and integration entry lifecycle."""
 
 from __future__ import annotations
 
@@ -11,16 +11,16 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.surplife_ble_simple import (
+from custom_components.daybetter_p04c import (
     async_setup_entry,
     async_unload_entry,
 )
-from custom_components.surplife_ble_simple.const import DOMAIN
-from custom_components.surplife_ble_simple.device import SurplifeBLEDevice
-from custom_components.surplife_ble_simple.light import (
-    SurplifeBLELight,
+from custom_components.daybetter_p04c.const import DOMAIN
+from custom_components.daybetter_p04c.device import DayBetterP04CDevice
+from custom_components.daybetter_p04c.light import (
+    DayBetterP04CLight,
 )
-from custom_components.surplife_ble_simple.light import (
+from custom_components.daybetter_p04c.light import (
     async_setup_entry as async_setup_light_entry,
 )
 
@@ -31,8 +31,8 @@ def test_light_entity_metadata_and_defaults() -> None:
     entry: ConfigEntry[Any] = ConfigEntry(
         data={CONF_ADDRESS: "AA:BB:CC:DD:EE:FF"}, title="Desk Strip"
     )
-    device = SurplifeBLEDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
-    entity = SurplifeBLELight(device, "Desk Strip")
+    device = DayBetterP04CDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
+    entity = DayBetterP04CLight(device, "Desk Strip")
 
     assert entity._attr_has_entity_name is True
     assert entity._attr_name is None
@@ -58,12 +58,12 @@ def test_light_entity_delegates_commands_and_subscribes_updates() -> None:
         entry: ConfigEntry[Any] = ConfigEntry(
             data={CONF_ADDRESS: "AA:BB:CC:DD:EE:FF"}, title="Desk Strip"
         )
-        device = SurplifeBLEDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
+        device = DayBetterP04CDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
         device.async_turn_on = AsyncMock()  # type: ignore[method-assign]
         device.async_turn_off = AsyncMock()  # type: ignore[method-assign]
         entry.runtime_data = device
 
-        added: list[SurplifeBLELight] = []
+        added: list[DayBetterP04CLight] = []
         await async_setup_light_entry(hass, entry, added.extend)
         assert len(added) == 1
         entity = added[0]
@@ -94,8 +94,8 @@ def test_light_entity_restores_last_state_safely() -> None:
         entry: ConfigEntry[Any] = ConfigEntry(
             data={CONF_ADDRESS: "AA:BB:CC:DD:EE:FF"}, title="Desk Strip"
         )
-        device = SurplifeBLEDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
-        entity = SurplifeBLELight(device, "Desk Strip")
+        device = DayBetterP04CDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
+        entity = DayBetterP04CLight(device, "Desk Strip")
         entity._last_state = MagicMock(
             state="on",
             attributes={ATTR_RGB_COLOR: [255, 64, 0], ATTR_BRIGHTNESS: 120},
@@ -107,8 +107,8 @@ def test_light_entity_restores_last_state_safely() -> None:
         assert entity.brightness == 120
 
         # Corrupted persisted state is ignored safely
-        device2 = SurplifeBLEDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
-        entity2 = SurplifeBLELight(device2, "Desk Strip")
+        device2 = DayBetterP04CDevice(hass, entry, "AA:BB:CC:DD:EE:FF")
+        entity2 = DayBetterP04CLight(device2, "Desk Strip")
         entity2._last_state = MagicMock(
             state="off",
             attributes={ATTR_RGB_COLOR: "bad", ATTR_BRIGHTNESS: 0},
@@ -134,9 +134,9 @@ def test_integration_setup_and_unload_wires_runtime_data() -> None:
             data={CONF_ADDRESS: "AA:BB:CC:DD:EE:FF"}, title="Desk Strip"
         )
 
-        with patch.object(SurplifeBLEDevice, "start") as mock_start:
+        with patch.object(DayBetterP04CDevice, "start") as mock_start:
             assert await async_setup_entry(hass, entry) is True
-            assert isinstance(entry.runtime_data, SurplifeBLEDevice)
+            assert isinstance(entry.runtime_data, DayBetterP04CDevice)
             mock_start.assert_called_once()
             assert len(entry._unload_callbacks) == 2
 

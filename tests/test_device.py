@@ -1,4 +1,4 @@
-"""Tests for SurplifeBLEDevice concurrency, leaks, backoff, and command handling."""
+"""Tests for DayBetterP04CDevice concurrency, leaks, backoff, and command handling."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from homeassistant.components.bluetooth import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.surplife_ble_simple.const import (
+from custom_components.daybetter_p04c.const import (
     CMD_OFF,
     CMD_ON,
     INITIAL_RECONNECT_DELAY,
@@ -23,8 +23,8 @@ from custom_components.surplife_ble_simple.const import (
     POKE_COMMAND,
     WRITE_UUID,
 )
-from custom_components.surplife_ble_simple.device import SurplifeBLEDevice
-from custom_components.surplife_ble_simple.protocol import build_rgb_command
+from custom_components.daybetter_p04c.device import DayBetterP04CDevice
+from custom_components.daybetter_p04c.protocol import build_rgb_command
 
 
 class FakeBleakClient:
@@ -66,10 +66,10 @@ class FakeBleakClient:
         self.is_connected = False
 
 
-def _make_device(address: str = "aa:bb:cc:dd:ee:ff") -> SurplifeBLEDevice:
+def _make_device(address: str = "aa:bb:cc:dd:ee:ff") -> DayBetterP04CDevice:
     hass = MagicMock()
     entry: ConfigEntry[Any] = ConfigEntry(data={"address": address}, title="Lamp")
-    return SurplifeBLEDevice(hass, entry, address)
+    return DayBetterP04CDevice(hass, entry, address)
 
 
 def test_concurrent_connect_is_serialized_and_does_not_leak() -> None:
@@ -87,11 +87,11 @@ def test_concurrent_connect_is_serialized_and_does_not_leak() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 side_effect=fake_establish,
             ),
         ):
@@ -119,11 +119,11 @@ def test_partial_init_failure_disconnects_client() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=client,
             ),
         ):
@@ -152,15 +152,15 @@ def test_shutdown_cancels_inflight_connect_and_disconnects() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 side_effect=slow_establish,
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_register_callback",
+                "custom_components.daybetter_p04c.device.bluetooth.async_register_callback",
                 return_value=lambda: None,
             ),
         ):
@@ -185,11 +185,11 @@ def test_stale_disconnect_callback_does_not_drop_new_client() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=new_client,
             ),
         ):
@@ -216,7 +216,7 @@ def test_write_failure_does_not_corrupt_state_and_raises_ha_error() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=None,
             ),
         ):
@@ -248,11 +248,11 @@ def test_write_retries_once_after_disconnecting_broken_client() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 side_effect=fake_establish,
             ),
         ):
@@ -281,11 +281,11 @@ def test_turn_on_rgb_and_brightness_updates_state_and_notifies_listeners() -> No
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=client,
             ),
         ):
@@ -329,11 +329,11 @@ def test_exponential_backoff_and_advertisement_recovery() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.asyncio.sleep",
+                "custom_components.daybetter_p04c.device.asyncio.sleep",
                 side_effect=fake_sleep,
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=None,
             ),
         ):
@@ -361,11 +361,11 @@ def test_timeout_error_in_background_connect_schedules_reconnect() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 side_effect=TimeoutError("BLE connect timed out"),
             ),
         ):
@@ -401,15 +401,15 @@ def test_multi_attempt_reconnect_loop_continues_with_exponential_backoff() -> No
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.asyncio.sleep",
+                "custom_components.daybetter_p04c.device.asyncio.sleep",
                 side_effect=fake_sleep,
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 side_effect=failing_establish,
             ),
         ):
@@ -436,11 +436,11 @@ def test_concurrent_turn_on_calls_do_not_clobber_color_and_brightness() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=client,
             ),
         ):
@@ -475,15 +475,15 @@ def test_start_notify_timeout_disconnects_without_hanging() -> None:
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.GATT_WRITE_TIMEOUT",
+                "custom_components.daybetter_p04c.device.GATT_WRITE_TIMEOUT",
                 0.02,
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=client,
             ),
         ):
@@ -518,11 +518,11 @@ def test_steady_state_advertisements_do_not_bypass_backoff_or_spam_updates() -> 
         advert = BluetoothServiceInfoBleak(name="Lamp", address=device.address)
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.asyncio.sleep",
+                "custom_components.daybetter_p04c.device.asyncio.sleep",
                 side_effect=fake_sleep,
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=None,
             ),
         ):
@@ -561,11 +561,11 @@ def test_turn_on_brightness_zero_turns_off_without_trapping_brightness() -> None
 
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_ble_device_from_address",
+                "custom_components.daybetter_p04c.device.bluetooth.async_ble_device_from_address",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.surplife_ble_simple.device.establish_connection",
+                "custom_components.daybetter_p04c.device.establish_connection",
                 return_value=client,
             ),
         ):
@@ -604,11 +604,11 @@ def test_callback_error_isolation_and_idempotent_start_and_shutdown() -> None:
         unsub_unavail = MagicMock()
         with (
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_register_callback",
+                "custom_components.daybetter_p04c.device.bluetooth.async_register_callback",
                 return_value=unsub_adv,
             ) as mock_reg,
             patch(
-                "custom_components.surplife_ble_simple.device.bluetooth.async_track_unavailable",
+                "custom_components.daybetter_p04c.device.bluetooth.async_track_unavailable",
                 return_value=unsub_unavail,
             ) as mock_unavail,
             patch.object(device, "_start_connect_task") as mock_connect,

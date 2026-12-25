@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "surplife_ble_simple"
+name = "daybetter_p04c"
 version = "1.0.0"
-description = "Surplife BLE Simple Home Assistant Integration"
+description = "DayBetter P04C Home Assistant Integration"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Patrick Cartwright", email = "pcartwright81@gmail.com" }]
@@ -16,8 +16,8 @@ dependencies = [
 ]
 
 [project.urls]
-"Source Code" = "https://github.com/pcartwright81/surplife_ble_simple"
-"Bug Tracker" = "https://github.com/pcartwright81/surplife_ble_simple/issues"
+"Source Code" = "https://github.com/pcartwright81/daybetter_p04c"
+"Bug Tracker" = "https://github.com/pcartwright81/daybetter_p04c/issues"
 
 [tool.setuptools.packages.find]
 include = ["custom_components*"]

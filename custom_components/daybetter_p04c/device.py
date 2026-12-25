@@ -1,4 +1,4 @@
-"""BLE connection and state controller for Surplife lights."""
+"""BLE connection and state controller for DayBetter P04C lights."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-class SurplifeBLEDevice:
+class DayBetterP04CDevice:
     """Manages persistent BLE connection, notifications, and commands."""
 
     def __init__(
@@ -230,7 +230,7 @@ class SurplifeBLEDevice:
         self._connect_task = self._entry.async_create_background_task(
             self._hass,
             self._async_connect_background(),
-            f"surplife_connect_{self._address}",
+            f"daybetter_p04c_connect_{self._address}",
         )
 
     @callback
@@ -436,7 +436,7 @@ class SurplifeBLEDevice:
         self._reconnect_task = self._entry.async_create_background_task(
             self._hass,
             _reconnect(),
-            f"surplife_reconnect_{self._address}",
+            f"daybetter_p04c_reconnect_{self._address}",
         )
         _LOGGER.debug("Scheduled reconnect to %s in %.1f seconds", self._address, delay)
 
