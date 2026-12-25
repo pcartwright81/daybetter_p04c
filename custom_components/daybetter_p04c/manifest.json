@@ -1,6 +1,6 @@
 {
-  "domain": "surplife_ble_simple",
-  "name": "Surplife BLE Simple",
+  "domain": "daybetter_p04c",
+  "name": "DayBetter P04C",
   "bluetooth": [
     {
       "service_uuid": "0000c04c-0000-1000-8000-00805f9b34fb"
@@ -9,9 +9,9 @@
   "codeowners": ["@pcartwright81"],
   "config_flow": true,
   "dependencies": ["bluetooth_adapters"],
-  "documentation": "https://github.com/pcartwright81/surplife_ble_simple",
+  "documentation": "https://github.com/pcartwright81/daybetter_p04c",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/pcartwright81/surplife_ble_simple/issues",
+  "issue_tracker": "https://github.com/pcartwright81/daybetter_p04c/issues",
   "requirements": ["bleak>=0.21.1", "bleak-retry-connector>=3.5.0"],
   "version": "1.0.0"
 }

@@ -3,8 +3,8 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Select Surplife BLE Light",
-        "description": "Choose a discovered Surplife Bluetooth light to set up.",
+        "title": "Select DayBetter P04C Light",
+        "description": "Choose a discovered DayBetter P04C Bluetooth light to set up.",
         "data": {
           "address": "Device"
         }
@@ -19,7 +19,7 @@
     "abort": {
       "already_configured": "Device is already configured.",
       "already_in_progress": "Configuration flow is already in progress.",
-      "no_devices_found": "No unconfigured Surplife BLE devices found nearby."
+      "no_devices_found": "No unconfigured DayBetter P04C BLE devices found nearby."
     }
   }
 }

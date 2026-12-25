@@ -1,4 +1,4 @@
-"""Config flow for Surplife BLE Simple integration."""
+"""Config flow for DayBetter P04C integration."""
 
 from __future__ import annotations
 
@@ -32,11 +32,11 @@ def _device_title(discovery_info: BluetoothServiceInfoBleak) -> str:
     if cleaned:
         return cleaned
     suffix = str(discovery_info.address).strip().upper()[-5:]
-    return f"Surplife {suffix}"
+    return f"DayBetter {suffix}"
 
 
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
-    """Handle a config flow for Surplife BLE Simple."""
+    """Handle a config flow for DayBetter P04C."""
 
     VERSION = 1
 
@@ -130,7 +130,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call
                 continue
 
             _LOGGER.debug(
-                "Found matching Surplife device: %s (%s)",
+                "Found matching DayBetter P04C device: %s (%s)",
                 _device_title(discovery_info),
                 discovery_info.address,
             )

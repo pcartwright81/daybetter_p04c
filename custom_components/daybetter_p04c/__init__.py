@@ -1,4 +1,4 @@
-"""The Surplife BLE Simple integration."""
+"""The DayBetter P04C integration."""
 
 from __future__ import annotations
 
@@ -9,22 +9,22 @@ from homeassistant.const import CONF_ADDRESS, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 
-from .device import SurplifeBLEDevice
+from .device import DayBetterP04CDevice
 
 PLATFORMS: Final[tuple[Platform, ...]] = (Platform.LIGHT,)
 
-type SurplifeConfigEntry = ConfigEntry[SurplifeBLEDevice]
+type DayBetterConfigEntry = ConfigEntry[DayBetterP04CDevice]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: SurplifeConfigEntry) -> bool:
-    """Set up Surplife BLE Simple from a config entry."""
+async def async_setup_entry(hass: HomeAssistant, entry: DayBetterConfigEntry) -> bool:
+    """Set up DayBetter P04C from a config entry."""
     address = entry.data.get(CONF_ADDRESS)
     if not isinstance(address, str) or not address.strip():
         raise ConfigEntryError(
             f"Config entry {entry.entry_id} is missing a valid Bluetooth address"
         )
 
-    device = SurplifeBLEDevice(hass, entry, address)
+    device = DayBetterP04CDevice(hass, entry, address)
     entry.runtime_data = device
 
     async def _async_stop(_event: Event) -> None:
@@ -40,7 +40,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SurplifeConfigEntry) -> 
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: SurplifeConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: DayBetterConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = bool(await hass.config_entries.async_unload_platforms(entry, PLATFORMS))
     if unload_ok:

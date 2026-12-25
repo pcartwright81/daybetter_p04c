@@ -1,4 +1,4 @@
-"""Tests for Surplife BLE Simple config flow."""
+"""Tests for DayBetter P04C config flow."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
 from homeassistant.config_entries import AbortFlow
 from homeassistant.const import CONF_ADDRESS
 
-from custom_components.surplife_ble_simple.config_flow import ConfigFlow
-from custom_components.surplife_ble_simple.const import SERVICE_UUID
+from custom_components.daybetter_p04c.config_flow import ConfigFlow
+from custom_components.daybetter_p04c.const import SERVICE_UUID
 
 
 def _make_flow(configured_ids: set[str] | None = None) -> ConfigFlow:
@@ -26,7 +26,7 @@ def _make_flow(configured_ids: set[str] | None = None) -> ConfigFlow:
 def test_user_flow_filters_devices_and_does_not_log_unrelated_ble(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """User step discovers matching Surplife devices without logging unrelated BLE."""
+    """User step discovers matching DayBetter P04C devices without logging unrelated BLE."""
 
     async def _run() -> None:
         unrelated = BluetoothServiceInfoBleak(
@@ -35,7 +35,7 @@ def test_user_flow_filters_devices_and_does_not_log_unrelated_ble(
             service_uuids=["0000180f-0000-1000-8000-00805f9b34fb"],
             manufacturer_data={76: b"\x01\x02secret"},
         )
-        surplife = BluetoothServiceInfoBleak(
+        daybetter = BluetoothServiceInfoBleak(
             name=None,  # Missing advertised name should safely fall back
             address="AA:BB:CC:DD:EE:FF",
             service_uuids=[SERVICE_UUID.upper()],
@@ -45,8 +45,8 @@ def test_user_flow_filters_devices_and_does_not_log_unrelated_ble(
         with (
             caplog.at_level(logging.DEBUG),
             patch(
-                "custom_components.surplife_ble_simple.config_flow.bluetooth.async_discovered_service_info",
-                return_value=[unrelated, surplife],
+                "custom_components.daybetter_p04c.config_flow.bluetooth.async_discovered_service_info",
+                return_value=[unrelated, daybetter],
             ),
         ):
             form = await flow.async_step_user()
@@ -59,7 +59,7 @@ def test_user_flow_filters_devices_and_does_not_log_unrelated_ble(
                 user_input={CONF_ADDRESS: "aa:bb:cc:dd:ee:ff"}
             )
             assert result["type"] == "create_entry"
-            assert result["title"] == "Surplife EE:FF"
+            assert result["title"] == "DayBetter EE:FF"
             assert result["data"] == {CONF_ADDRESS: "AA:BB:CC:DD:EE:FF"}
             assert flow._unique_id == "aa:bb:cc:dd:ee:ff"
 
@@ -70,7 +70,7 @@ def test_user_flow_aborts_when_no_unconfigured_devices() -> None:
     """User step aborts cleanly when all matching devices are already configured."""
 
     async def _run() -> None:
-        surplife = BluetoothServiceInfoBleak(
+        daybetter = BluetoothServiceInfoBleak(
             name="Living Room",
             address="AA:BB:CC:DD:EE:FF",
             service_uuids=[SERVICE_UUID],
@@ -78,8 +78,8 @@ def test_user_flow_aborts_when_no_unconfigured_devices() -> None:
         # Configured ID stored in lowercase vs advertisement in uppercase
         flow = _make_flow(configured_ids={"aa:bb:cc:dd:ee:ff"})
         with patch(
-            "custom_components.surplife_ble_simple.config_flow.bluetooth.async_discovered_service_info",
-            return_value=[surplife],
+            "custom_components.daybetter_p04c.config_flow.bluetooth.async_discovered_service_info",
+            return_value=[daybetter],
         ):
             result = await flow.async_step_user()
             assert result == {"type": "abort", "reason": "no_devices_found"}
@@ -130,7 +130,7 @@ def test_user_flow_succeeds_even_when_discovery_flow_in_progress() -> None:
     """Manual setup passes raise_on_progress=False so auto-discovery does not block it."""
 
     async def _run() -> None:
-        surplife = BluetoothServiceInfoBleak(
+        daybetter = BluetoothServiceInfoBleak(
             name="  Desk\x00\nLight  ",
             address="AA:BB:CC:DD:EE:02",
             service_uuids=[SERVICE_UUID],
@@ -145,8 +145,8 @@ def test_user_flow_succeeds_even_when_discovery_flow_in_progress() -> None:
         flow._in_progress_ids.add("aa:bb:cc:dd:ee:02")
 
         with patch(
-            "custom_components.surplife_ble_simple.config_flow.bluetooth.async_discovered_service_info",
-            return_value=[surplife, unnamed_dup],
+            "custom_components.daybetter_p04c.config_flow.bluetooth.async_discovered_service_info",
+            return_value=[daybetter, unnamed_dup],
         ):
             form = await flow.async_step_user()
             assert form["type"] == "form"

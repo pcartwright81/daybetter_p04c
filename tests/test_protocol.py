@@ -1,16 +1,16 @@
-"""Unit tests for the pure Surplife BLE protocol codec."""
+"""Unit tests for the pure DayBetter P04C BLE protocol codec."""
 
 from __future__ import annotations
 
 import pytest
 
-from custom_components.surplife_ble_simple.const import (
+from custom_components.daybetter_p04c.const import (
     CMD_OFF,
     CMD_ON,
     HEADER_RGB,
     POKE_COMMAND,
 )
-from custom_components.surplife_ble_simple.protocol import (
+from custom_components.daybetter_p04c.protocol import (
     build_frame,
     build_rgb_command,
     crc16_modbus,
